@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="252" viewBox="0 0 880 252" role="img" aria-labelledby="title desc">
+  <title id="title">Share of pages with declining search impressions</title>
+  <desc id="desc">The full sample contains 16,262 declines out of 30,000 pages, 54.21%. The filter selects 4,467 declines out of 7,234 pages, 61.75%. Among the top 50, 28 decline, 56%. Bars run from zero to 100%.</desc>
+  <rect width="880" height="252" rx="14" fill="#101d30"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">
+    <text x="28" y="41" fill="#f4f8ff" font-size="22" font-weight="600">Pages with declining search impressions</text>
+    <g fill="#b3c5da" font-size="14">
+      <text x="199" y="79">0%</text>
+      <text x="398" y="79" text-anchor="middle">50%</text>
+      <text x="597" y="79" text-anchor="end">100%</text>
+      <text x="850" y="79" text-anchor="end">Declining / total</text>
+    </g>
+    <g fill="#263a52">
+      <rect x="199" y="99" width="398" height="16" rx="4"/>
+      <rect x="199" y="150" width="398" height="16" rx="4"/>
+      <rect x="199" y="201" width="398" height="16" rx="4"/>
+    </g>
+    <g fill="#e7effb" font-size="17" font-weight="500">
+      <text x="28" y="113">All pages</text>
+      <text x="28" y="164">Eligible pages</text>
+      <text x="28" y="215">Top 50 by score</text>
+    </g>
+    <rect x="199" y="99" width="215.74" height="16" rx="4" fill="#a5b9d2"/>
+    <rect x="199" y="150" width="245.77" height="16" rx="4" fill="#55d8c7"/>
+    <rect x="199" y="201" width="222.88" height="16" rx="4" fill="#81baff"/>
+    <path d="M398 92v132" stroke="#eef5ff" stroke-opacity="0.5" stroke-dasharray="2 4"/>
+    <g font-size="18" font-weight="600" text-anchor="end">
+      <text x="688" y="113" fill="#d1ddec">54.21%</text>
+      <text x="688" y="164" fill="#63e1d1">61.75%</text>
+      <text x="688" y="215" fill="#93c7ff">56.00%</text>
+    </g>
+    <g text-anchor="end" font-size="16" fill="#d1ddec">
+      <text x="850" y="113">16,262 / 30,000</text>
+      <text x="850" y="164">4,467 / 7,234</text>
+      <text x="850" y="215">28 / 50</text>
+    </g>
+  </g>
+</svg>

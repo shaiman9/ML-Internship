@@ -1,116 +1,44 @@
-# FlyRank ML Internship — Starter Repo
+# Ranking pages for content review
 
-**Applied Search Intelligence: Google Search Ranking & Discoverability**
+An editor has time to review **50 of 30,000 pages**. Can search impressions and time since the last update help them find pages losing visibility?
 
-This is the starting point for the FlyRank ML Internship. You **clone it into your own public
-repo** (one click — *Use this template*), build everything there, and submit that repo URL on
-each assignment in your portal — it's your workspace, your submission, and your portfolio all
-at once. The rhythm is simple: do the work, commit it, submit on the card. Done.
+[Ranking notebook](work/notebooks/w04_baseline_score.ipynb) · [Signal audit](work/notebooks/w04_signal_audit.ipynb) · [Leakage test](work/notebooks/w03_feature_leakage_check.ipynb) · [All six notebooks](work/README.md)
 
-Everything here runs on a small **anonymized** slice of real FlyRank search data. No credentials,
-no private client data, no setup headaches.
+## What the top 50 revealed
 
-> **New here?** Two reads: **[SETUP.md](SETUP.md)** (GitHub, Colab, and data access — ten
-> minutes, with every silent pitfall flagged), then **[GUIDE.md](GUIDE.md)** (every file
-> explained, what to edit vs. leave alone, and where your own work goes — five minutes).
+**28 of the 50 highest-ranked pages** had declining search impressions. A random draw of 50 from the 7,234 eligible pages would average about **31**. Filtering raised the share of declines from 54.21% to 61.75%. Among the top 50, it fell to 56%.
 
----
+![Share of pages with declining impressions. All pages 54.21% (16,262 of 30,000), eligible pages 61.75% (4,467 of 7,234), top 50 by score 56% (28 of 50).](work/figures/decline-rates.svg)
 
-## Quickstart — first win in 2 minutes
+A page [counts as declining](docs/data-dictionary.md) when its search impressions fall by more than 20% from one 30-day period to the next. This comparison describes a single snapshot. It cannot tell us whether editing a page would restore traffic.
 
-The fastest path is Google Colab (one click, zero install). Open Notebook 1 and run all cells:
+## How the score works
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/flyrank-bih/flyrank-ml-internship-starter/blob/main/notebooks/01_first_look_and_discovery.ipynb)
- **Week 1 — Run it, then discover a real truth yourself**
+1. **Filter.** Keep pages with no update for at least 90 days and at least 300 search impressions in the past 90 days.
+2. **Rank.** Give more weight to pages that have gone longer without an update. Cap the weight at 180 days because the [signal audit](work/notebooks/w04_signal_audit.ipynb) found that older pages did not consistently decline more often. Multiply by `log1p(impressions_90d)` to limit the influence of unusually popular pages.
+3. **Check.** Count how many of the first 50 pages have a downward trend. The score uses neither the trend label nor the 30-day comparison fields. [Inspect the saved metrics](work/outputs/baseline_action_score_metrics.json) or [reproduce the comparison](work/README.md#reproduce-the-comparison).
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/flyrank-bih/flyrank-ml-internship-starter/blob/main/notebooks/02_your_first_readable_model.ipynb)
- **Week 2 — The model is just a rule you can read**
+### Why a perfect score was a warning
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/flyrank-bih/flyrank-ml-internship-starter/blob/main/notebooks/03_working_with_the_full_release.ipynb)
- **Weeks 3+ — The full release (~79M rows) via DuckDB, no download needed** — hosted at
- [`FlyRank/internship-warehouse`](https://huggingface.co/datasets/FlyRank/internship-warehouse) (gated: request access + accept the data-use terms, approval is instant)
+The [leakage test](work/notebooks/w03_feature_leakage_check.ipynb) trained a scikit-learn decision tree on 24 clients and tested it on eight others. Its ROC AUC jumped from **0.608 to 1.000** when the inputs included `trend_direction` and related fields. That column defines the label, so the tree could read the answer even for clients it had never seen.
 
-### Prefer local?
+## Run the analysis
+
+Use Python 3.12 in a virtual environment. The sample ships with the repository and requires no credentials.
 
 ```bash
-git clone <this-repo-url>
-cd flyrank-ml-internship-starter
-pip install -r requirements.txt          # or: uv pip install -r requirements.txt
-python scripts/run_all.py
+git clone https://github.com/shaiman9/ML-Internship.git
+cd ML-Internship
+python -m pip install -r requirements.txt jupyterlab
+python -m jupyterlab work/notebooks/w04_baseline_score.ipynb
 ```
 
-That runs the whole pipeline on the bundled sample and writes results to `outputs/`.
+Choose **Run All Cells** to generate the ranked CSV and [baseline metrics](work/outputs/baseline_action_score_metrics.json) in `work/outputs/`. The [notebook guide](work/README.md) covers the other experiments and explains how to check the results.
 
----
+## Project background
 
-## What you get
+This analysis is part of the **FlyRank ML Internship**. The project notebooks and results live in [`work/`](work/). FlyRank supplied the [guided notebooks](notebooks/), [reference pipeline](scripts/run_all.py) and [example outputs](outputs/). Running `python scripts/run_all.py` reproduces that separate reference workflow.
 
-| Path | What it is |
-|---|---|
-| `notebooks/` | Week 1–2 **first-win notebooks** (Colab-ready). Start here. |
-| `scripts/01–05` + `run_all.py` | The runnable reference pipeline: prepare → baseline → train → evaluate → PDF. |
-| `data/raw/content_refresh_anonymized.csv` | The anonymized starter dataset (~30k pages). |
-| `outputs/` | Example outputs so you can see the **target shape** (`model_report.md`, `refresh_queue_sample.csv`, `charts/`). |
-| `work/` | **Your space.** Lane experiments and your capstone live here — see `work/README.md`. |
-| `docs/` | The core docs + the data dictionary (see below). |
+[Setup and Colab](SETUP.md) · [Repository guide](GUIDE.md) · [Original internship instructions](https://github.com/shaiman9/ML-Internship/blob/7371ab9cd196840f1adcb575ad05746cd50be907/README.md)
 
-### Read these (in `docs/`)
-
-1. **`ml-core-foundation-framework.md`** — the first-principles map of ML as a whole system. The backbone of the live sessions.
-2. **`ml-intern-dataset-and-lane-guide.md`** — how to use the data safely, the capstone workflow, and the analysis "lanes" you can pick from.
-3. **`intern-free-tooling-guide.md`** — the zero-budget tool stack (Python, Colab, free AI assistants). You never need to pay for anything.
-4. **`data-dictionary.md`** — all 44 columns: meaning, scale, and gotchas. Keep it open while you work.
-
----
-
-## The pipeline (what `run_all.py` does)
-
-```text
-01_prepare_features.py   clean + build the feature vector, define the label
-02_baseline_score.py     a transparent hand-rule "fix this first" score
-03_train_model.py        logistic regression, decision tree, random forest (client-holdout split)
-04_evaluate_and_export.py  ranked queue + charts + Markdown report
-05_build_pdf_report.py   a shareable PDF summary
-```
-
-On the bundled sample, the learned model clearly beats the hand-written rule at picking the right
-pages to review first (**Precision@50 ≈ 0.24 → 0.74**; the model number can land 0.68–0.74
-depending on library versions — the ~3x lift is the point). The notebooks compute these numbers
-live, so they always reflect the current data and environment.
-
-**Teaching point:** the model is the capstone, but the *workflow* is the lesson —
-`problem framing → data cleaning → baseline → first model → evaluation → explainable recommendation`.
-
----
-
-## Data safety (read `DATA_USE.md`)
-
-- Only the small **anonymized** CSV ships here — no client names, domains, URLs, titles, or keywords.
-- **Never** add raw private client data to this repo or your fork. Need more data? Request an approved
-  release from your mentor — never export it yourself.
-- Don't paste client data into third-party AI tools.
-- Frame every result as **observed / measured / directional / decision-support** — never
-  "I predicted Google's algorithm."
-
-The `.gitignore` blocks datasets by default, and CI fails any commit that includes a dataset.
-
----
-
-## Assignments & schedule
-
-Weekly assignments, live events, and the capstone live on **your portal board** (your
-enrollment email has your access link). This repo is the shared technical foundation they all
-build on — and the `skills/` folder here is the instruction library for your AI assistant
-(start at [skills/README.md](skills/README.md)).
-
-**First time with GitHub?** You need exactly four things (full walkthrough: [SETUP.md](SETUP.md)):
-1. A free account at github.com.
-2. Your own copy of this repo: **Use this template → Create a new repository** → public.
-   (One click — brings the notebooks, `work/`, and the CI leak-guard with it.)
-3. In Colab: *File → Save a copy in GitHub* → pick your copy, branch `main` (Colab handles auth).
-4. That's your submission repo — share its **github.com/you/your-repo** URL with Assignment 1
-   (never a colab.research.google.com or drive.google.com link).
-
----
-
-*Track leads: Mirza Ašćerić (ML) · Hole (data engineering). Code under MIT (see `LICENSE`); data under `DATA_USE.md`.*
+The [MIT license](LICENSE) covers the code. The pseudonymized sample has [separate data-use terms](DATA_USE.md). Keep page-level exports local and publish only aggregate results.
